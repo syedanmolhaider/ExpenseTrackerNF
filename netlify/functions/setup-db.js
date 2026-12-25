@@ -1,5 +1,5 @@
 const { query } = require("./utils/db");
-const { createResponse } = require("./utils/auth");
+const { createResponse, verifySecretHeader } = require("./utils/auth");
 
 exports.handler = async (event) => {
   // Handle CORS preflight
@@ -10,6 +10,11 @@ exports.handler = async (event) => {
   // Only allow POST for security
   if (event.httpMethod !== "POST") {
     return createResponse(405, { error: "Method not allowed" });
+  }
+
+  // Require admin setup token (fail-closed if SETUP_DB_TOKEN is unset)
+  if (!verifySecretHeader(event, "x-setup-token", process.env.SETUP_DB_TOKEN)) {
+    return createResponse(401, { error: "Unauthorized: valid x-setup-token required" });
   }
 
   try {
