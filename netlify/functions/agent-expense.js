@@ -1,4 +1,5 @@
 const { query } = require("./utils/db");
+const { verifySecretHeader } = require("./utils/auth");
 
 exports.handler = async (event) => {
   // CORS preflight
@@ -14,9 +15,8 @@ exports.handler = async (event) => {
     };
   }
 
-  // Verify API key
-  const apiKey = event.headers["x-api-key"];
-  if (apiKey !== process.env.AGENT_API_KEY) {
+  // Verify API key (fail-closed, constant-time)
+  if (!verifySecretHeader(event, "x-api-key", process.env.AGENT_API_KEY)) {
     return {
       statusCode: 401,
       body: JSON.stringify({ error: "Invalid or missing API key" }),

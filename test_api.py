@@ -4,16 +4,19 @@ Test script for ExpenseTrackerNF API endpoints
 Tests login, categories, expenses, budget, and income endpoints
 """
 
+import os
 import requests
 import json
 import sys
 
-BASE_URL = "https://expensetrackernf.netlify.app"
+BASE_URL = os.environ.get("TEST_BASE_URL", "https://expensetrackernf.netlify.app")
 
-# Test credentials
-EMAIL = "zsfoodvlogs@gmail.com"
-PASSWORD = "ZainiBhai@007"
-
+# Test credentials (must be provided via environment variables)
+EMAIL = os.environ.get("TEST_EMAIL")
+PASSWORD = os.environ.get("TEST_PASSWORD")
+if not EMAIL or not PASSWORD:
+    print("ERROR: Set TEST_EMAIL and TEST_PASSWORD environment variables before running this script.")
+    sys.exit(1)
 # Session to maintain cookies
 session = requests.Session()
 

@@ -5254,9 +5254,46 @@ document.addEventListener("DOMContentLoaded", () => {
         
         try {
           if (val) {
-            // Evaluate expression
-            const result = new Function('return ' + val)();
-            if (isFinite(result)) {
+            // Safe recursive-descent arithmetic evaluator (+, -, *, /, parentheses)
+            let pos = 0;
+            const parseExpr = () => {
+              let left = parseTerm();
+              while (pos < val.length && (val[pos] === '+' || val[pos] === '-')) {
+                const op = val[pos++];
+                const right = parseTerm();
+                left = op === '+' ? left + right : left - right;
+              }
+              return left;
+            };
+            const parseTerm = () => {
+              let left = parseFactor();
+              while (pos < val.length && (val[pos] === '*' || val[pos] === '/')) {
+                const op = val[pos++];
+                const right = parseFactor();
+                left = op === '*' ? left * right : left / right;
+              }
+              return left;
+            };
+            const parseFactor = () => {
+              if (val[pos] === '+' || val[pos] === '-') {
+                const op = val[pos++];
+                const num = parseFactor();
+                return op === '-' ? -num : num;
+              }
+              if (val[pos] === '(') {
+                pos++;
+                const inner = parseExpr();
+                if (val[pos] !== ')') throw new Error("Unmatched parenthesis");
+                pos++;
+                return inner;
+              }
+              const start = pos;
+              while (pos < val.length && /[0-9.]/.test(val[pos])) pos++;
+              if (start === pos) throw new Error("Unexpected token");
+              return parseFloat(val.slice(start, pos));
+            };
+            const result = parseExpr();
+            if (pos === val.length && isFinite(result)) {
               e.target.value = Number(result.toFixed(2));
             }
           }

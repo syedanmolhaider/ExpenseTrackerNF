@@ -5,8 +5,7 @@
   "main": "index.js",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
-    "whatsapp": "node whatsapp-bot.js"
+    "build": "vite build"
   },
   "keywords": [
     "expense-tracker",
@@ -17,14 +16,10 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@whiskeysockets/baileys": "6.7.12",
     "bcryptjs": "^3.0.2",
     "cookie": "^0.6.0",
     "jsonwebtoken": "^9.0.2",
-    "pg": "^8.11.3",
-    "pino": "^10.4.0",
-    "qrcode": "^1.5.4",
-    "qrcode-terminal": "^0.12.0"
+    "pg": "^8.11.3"
   },
   "devDependencies": {
     "netlify-cli": "^17.0.0",

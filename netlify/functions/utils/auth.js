@@ -1,17 +1,40 @@
+const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
 const cookie = require("cookie");
 
 const JWT_SECRET = process.env.JWT_SECRET;
-// Netlify sets CONTEXT (not NODE_ENV) — check both for safety
-const isProduction = process.env.CONTEXT === "production" || process.env.NODE_ENV === "production";
+// Netlify sets CONTEXT (production, deploy-preview, branch-deploy) — fail closed in any deployed environment
+const isProduction =
+  process.env.CONTEXT === "production" ||
+  process.env.CONTEXT === "deploy-preview" ||
+  process.env.CONTEXT === "branch-deploy" ||
+  process.env.NODE_ENV === "production";
 if (!JWT_SECRET && isProduction) {
-  throw new Error("CRITICAL FATAL: JWT_SECRET environment variable is missing in production!");
+  throw new Error("CRITICAL FATAL: JWT_SECRET environment variable is missing in deployed environment!");
 }
 if (!JWT_SECRET) {
-  console.warn("⚠️ JWT_SECRET not set — using fallback dev secret. Do NOT use in production!");
+  console.warn("⚠️ JWT_SECRET not set — using ephemeral dev secret. Do NOT use in production!");
 }
-const SECRET = JWT_SECRET || "fallback-dev-secret-only";
+const SECRET = JWT_SECRET || crypto.randomBytes(32).toString("hex");
 const COOKIE_NAME = "auth_token";
+
+function verifySecretHeader(event, headerName, expectedSecret) {
+  if (!expectedSecret || typeof expectedSecret !== "string") {
+    return false;
+  }
+  const headers = event.headers || {};
+  const lowerTarget = headerName.toLowerCase();
+  const provided = Object.entries(headers).find(([k]) => k.toLowerCase() === lowerTarget)?.[1];
+  if (!provided || typeof provided !== "string") {
+    return false;
+  }
+  const a = Buffer.from(provided);
+  const b = Buffer.from(expectedSecret);
+  if (a.length !== b.length) {
+    return false;
+  }
+  return crypto.timingSafeEqual(a, b);
+}
 
 function generateToken(userId) {
   return jwt.sign({ userId }, SECRET, { expiresIn: "7d" });
@@ -68,14 +91,17 @@ function isValidEmail(email) {
 }
 
 function createResponse(statusCode, body, setCookie = null) {
-  const origin = process.env.URL || process.env.DEPLOY_PRIME_URL || "*";
+  const origin = process.env.URL || process.env.DEPLOY_PRIME_URL || "";
   const headers = {
     "Content-Type": "application/json",
-    "Access-Control-Allow-Origin": origin,
     "Access-Control-Allow-Headers": "Content-Type",
     "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
-    "Access-Control-Allow-Credentials": "true",
   };
+
+  if (origin) {
+    headers["Access-Control-Allow-Origin"] = origin;
+    headers["Access-Control-Allow-Credentials"] = "true";
+  }
 
   if (setCookie) {
     headers["Set-Cookie"] = setCookie;
@@ -91,6 +117,7 @@ function createResponse(statusCode, body, setCookie = null) {
 module.exports = {
   generateToken,
   verifyToken,
+  verifySecretHeader,
   setAuthCookie,
   clearAuthCookie,
   getUserFromRequest,
