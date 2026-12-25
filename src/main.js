@@ -266,12 +266,6 @@ async function changeMonth(offset) {
   );
   renderMonthLabel();
   renderNextMonthLabel();
-  
-  // Seamless auto-setup to fix missing DB tables (e.g., user_categories)
-  try {
-    await fetch("/api/setup-db", { method: "POST" });
-  } catch (e) {}
-  
   loadAll();
 }
 

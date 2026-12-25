@@ -241,7 +241,11 @@ exports.handler = async (event) => {
       `CREATE INDEX IF NOT EXISTS idx_income_user_id ON income(user_id)`,
     );
     await query(`CREATE INDEX IF NOT EXISTS idx_income_date ON income(date)`);
+    await query(`CREATE INDEX IF NOT EXISTS idx_income_user_date ON income(user_id, date)`);
     await query(`CREATE INDEX IF NOT EXISTS idx_card_logs_user_id ON card_logs(user_id)`);
+    await query(`CREATE INDEX IF NOT EXISTS idx_card_logs_user_date ON card_logs(user_id, date)`);
+    await query(`CREATE INDEX IF NOT EXISTS idx_user_categories_user_id ON user_categories(user_id)`);
+    await query(`CREATE INDEX IF NOT EXISTS idx_expense_tags_user_id ON expense_tags(user_id)`);
     console.log("✓ indexes created");
 
     console.log("Database setup completed successfully!");
