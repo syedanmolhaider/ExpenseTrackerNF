@@ -3,18 +3,9 @@
   publish = "."
   functions = "netlify/functions"
 
-[functions]
-  node_bundler = "esbuild"
-  external_node_modules = ["pg"]
-
 [[redirects]]
   from = "/api/*"
   to = "/.netlify/functions/:splat"
-  status = 200
-
-[[redirects]]
-  from = "/api/ai-assistant"
-  to = "/.netlify/functions/ai-assistant"
   status = 200
 
 [dev]
